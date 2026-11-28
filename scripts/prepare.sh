@@ -28,7 +28,7 @@ import sys,subprocess,os
 sys.path.insert(0,'scripts')
 from master import tool
 missing=[]
-for package,names in [('e2fsprogs',['mke2fs','e2fsck','debugfs','resize2fs']),('mtools',['mcopy','mtype']),('p7zip',['7z'])]:
+for package,names in [('e2fsprogs',['mke2fs','e2fsck','debugfs','resize2fs']),('mtools',['mcopy','mtype']),('sevenzip',['7z'])]:
  try:
   for name in names:tool(name)
  except ValueError:missing.append(package)

@@ -22,12 +22,13 @@ MIB=1024*1024
 
 
 def tool(name):
- found=shutil.which(name)
- if found:return found
- for prefix in ('/opt/homebrew/opt/e2fsprogs','/usr/local/opt/e2fsprogs','/opt/homebrew','/usr/local'):
-  for folder in ('sbin','bin'):
-   candidate=Path(prefix)/folder/name
-   if candidate.exists():return str(candidate)
+ for executable in (('7zz','7z') if name=='7z' else (name,)):
+  found=shutil.which(executable)
+  if found:return found
+  for prefix in ('/opt/homebrew/opt/e2fsprogs','/usr/local/opt/e2fsprogs','/opt/homebrew','/usr/local'):
+   for folder in ('sbin','bin'):
+    candidate=Path(prefix)/folder/executable
+    if candidate.exists():return str(candidate)
  raise ValueError(f'Falta {name}. Executa ./prepare.sh para instalar as ferramentas essenciais.')
 
 def run(args,**kwargs):
