@@ -24,7 +24,7 @@ MIB=1024*1024
 def tool(name):
  found=shutil.which(name)
  if found:return found
- for prefix in ('/usr/local/opt/e2fsprogs','/opt/homebrew/opt/e2fsprogs'):
+ for prefix in ('/opt/homebrew/opt/e2fsprogs','/usr/local/opt/e2fsprogs','/opt/homebrew','/usr/local'):
   for folder in ('sbin','bin'):
    candidate=Path(prefix)/folder/name
    if candidate.exists():return str(candidate)
