@@ -15,9 +15,11 @@
     "aliases": [
       "Super Mario Bros. 3"
     ],
-    "files": [],
+    "files": [
+      "Super Mario Bros. 3 (USA) (Rev 1).nes"
+    ],
     "optional": false,
-    "selected": false
+    "selected": true
   },
   {
     "title": "Super Mario World",
@@ -27,7 +29,7 @@
     ],
     "files": [],
     "optional": false,
-    "selected": true
+    "selected": false
   },
   {
     "title": "Donkey Kong Country",
@@ -65,9 +67,11 @@
     "aliases": [
       "Mega Man X"
     ],
-    "files": [],
+    "files": [
+      "Mega Man X (U) (V1.1).smc"
+    ],
     "optional": false,
-    "selected": false
+    "selected": true
   },
   {
     "title": "Street Fighter II",
@@ -80,7 +84,7 @@
     "files": [],
     "optional": false,
     "multiplayer": "2 jogadores locais; validar modos e comandos na edição fornecida",
-    "selected": true
+    "selected": false
   },
   {
     "title": "Street Fighter II Turbo",
@@ -88,10 +92,12 @@
     "aliases": [
       "Street Fighter II Turbo"
     ],
-    "files": [],
+    "files": [
+      "Street Fighter II Turbo (Europe) (Rev 1).sfc"
+    ],
     "optional": false,
     "multiplayer": "2 jogadores locais; validar modos e comandos na edição fornecida",
-    "selected": false
+    "selected": true
   },
   {
     "title": "Mortal Kombat II",
@@ -144,7 +150,9 @@
     "aliases": [
       "Super Mario Kart"
     ],
-    "files": [],
+    "files": [
+      "Super Mario Kart (USA).sfc"
+    ],
     "optional": false,
     "multiplayer": "2 jogadores locais; validar modos e comandos na edição fornecida",
     "selected": true
@@ -155,9 +163,11 @@
     "aliases": [
       "F-Zero"
     ],
-    "files": [],
+    "files": [
+      "F-Zero (USA).sfc"
+    ],
     "optional": false,
-    "selected": false
+    "selected": true
   },
   {
     "title": "Micro Machines 2",
@@ -227,9 +237,11 @@
     "aliases": [
       "Pac-Man"
     ],
-    "files": [],
+    "files": [
+      "Pac-Man (Europe).nes"
+    ],
     "optional": false,
-    "selected": false
+    "selected": true
   },
   {
     "title": "Space Invaders",
@@ -350,10 +362,12 @@
     "aliases": [
       "Teenage Mutant Ninja Turtles - The Hyperstone Heist"
     ],
-    "files": [],
+    "files": [
+      "Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA).md"
+    ],
     "optional": true,
     "multiplayer": "cooperativo simultâneo",
-    "selected": false
+    "selected": true
   },
   {
     "title": "Streets of Rage 2",
@@ -361,10 +375,12 @@
     "aliases": [
       "Streets of Rage 2"
     ],
-    "files": [],
+    "files": [
+      "Streets of Rage 2 (USA).md"
+    ],
     "optional": true,
     "multiplayer": "cooperativo simultâneo",
-    "selected": false
+    "selected": true
   },
   {
     "title": "Contra III - The Alien Wars",
@@ -398,5 +414,629 @@
     "optional": true,
     "multiplayer": "competitivo/cooperativo simultâneo",
     "selected": false
+  },
+  {
+    "title": "Contra",
+    "system": "nes",
+    "aliases": [
+      "Contra"
+    ],
+    "files": [
+      "Contra (USA).nes"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Mike Tyson's Punch-Out!!",
+    "system": "nes",
+    "aliases": [
+      "Mike Tyson's Punch-Out!!"
+    ],
+    "files": [
+      "Mike Tyson's Punch-Out!! (Europe).nes"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Teenage Mutant Ninja Turtles",
+    "system": "nes",
+    "aliases": [
+      "Teenage Mutant Ninja Turtles"
+    ],
+    "files": [
+      "Teenage Mutant Ninja Turtles (USA).nes"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "The Legend of Zelda",
+    "system": "nes",
+    "aliases": [
+      "The Legend of Zelda"
+    ],
+    "files": [
+      "The Legend of Zelda (USA).nes"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Doom",
+    "system": "snes",
+    "aliases": [
+      "Doom"
+    ],
+    "files": [
+      "Doom (USA).sfc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Legend of Zelda, The - A Link to the Past",
+    "system": "snes",
+    "aliases": [
+      "Legend of Zelda, The - A Link to the Past"
+    ],
+    "files": [
+      "Legend of Zelda, The - A Link to the Past (USA).sfc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Mario All-Stars + Super Mario World",
+    "system": "snes",
+    "aliases": [
+      "Super Mario All-Stars + Super Mario World"
+    ],
+    "files": [
+      "Super Mario All-Stars + Super Mario World (USA).sfc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Mario World 2 - Yoshi's Island",
+    "system": "snes",
+    "aliases": [
+      "Super Mario World 2 - Yoshi's Island"
+    ],
+    "files": [
+      "Super Mario World 2 - Yoshi's Island (U) (M3) (V1.1).smc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Metroid",
+    "system": "snes",
+    "aliases": [
+      "Super Metroid"
+    ],
+    "files": [
+      "Super Metroid (E) [!].smc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Aladdin",
+    "system": "megadrive",
+    "aliases": [
+      "Aladdin"
+    ],
+    "files": [
+      "Aladdin (Europe).md"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Contra - Hard Corps",
+    "system": "megadrive",
+    "aliases": [
+      "Contra - Hard Corps"
+    ],
+    "files": [
+      "Contra - Hard Corps (USA, Korea).md"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Sonic & Knuckles",
+    "system": "megadrive",
+    "aliases": [
+      "Sonic & Knuckles"
+    ],
+    "files": [
+      "Sonic & Knuckles.bin"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Sonic The Hedgehog 3",
+    "system": "megadrive",
+    "aliases": [
+      "Sonic The Hedgehog 3"
+    ],
+    "files": [
+      "Sonic The Hedgehog 3 (Europe).md"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Street Fighter II' - Special Champion Edition",
+    "system": "megadrive",
+    "aliases": [
+      "Street Fighter II' - Special Champion Edition"
+    ],
+    "files": [
+      "Street Fighter II' - Special Champion Edition (Europe).md"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Ultimate Mortal Kombat 3",
+    "system": "megadrive",
+    "aliases": [
+      "Ultimate Mortal Kombat 3"
+    ],
+    "files": [
+      "Ultimate Mortal Kombat 3 (UE).bin"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "007 Racing",
+    "system": "psx",
+    "aliases": [
+      "007 Racing"
+    ],
+    "files": [
+      "007 Racing.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "All-Star Racing",
+    "system": "psx",
+    "aliases": [
+      "All-Star Racing"
+    ],
+    "files": [
+      "All-Star Racing.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "F1 World Grand Prix 2000",
+    "system": "psx",
+    "aliases": [
+      "F1 World Grand Prix 2000"
+    ],
+    "files": [
+      "F1 World Grand Prix 2000.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "FIA World Rally Championship",
+    "system": "psx",
+    "aliases": [
+      "FIA World Rally Championship"
+    ],
+    "files": [
+      "FIA World Rally Championship.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "FIFA 2004",
+    "system": "psx",
+    "aliases": [
+      "FIFA 2004"
+    ],
+    "files": [
+      "FIFA 2004.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Gran Turismo 1",
+    "system": "psx",
+    "aliases": [
+      "Gran Turismo 1"
+    ],
+    "files": [
+      "Gran Turismo 1.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Marvel Super Heroes vs. Street Fighter",
+    "system": "psx",
+    "aliases": [
+      "Marvel Super Heroes vs. Street Fighter"
+    ],
+    "files": [
+      "Marvel Super Heroes vs. Street Fighter.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tony Hawk's Pro Skater 2",
+    "system": "psx",
+    "aliases": [
+      "Tony Hawk's Pro Skater 2"
+    ],
+    "files": [
+      "Tony Hawk's Pro Skater 2.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Wipeout XL",
+    "system": "psx",
+    "aliases": [
+      "Wipeout XL"
+    ],
+    "files": [
+      "Wipeout XL.chd"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Donkey Kong Country",
+    "system": "gba",
+    "aliases": [
+      "Donkey Kong Country"
+    ],
+    "files": [
+      "Donkey Kong Country (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Doom II",
+    "system": "gba",
+    "aliases": [
+      "Doom II"
+    ],
+    "files": [
+      "Doom II (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "F-Zero - Maximum Velocity",
+    "system": "gba",
+    "aliases": [
+      "F-Zero - Maximum Velocity"
+    ],
+    "files": [
+      "F-Zero - Maximum Velocity (USA, Europe).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Kirby - Nightmare in Dream Land",
+    "system": "gba",
+    "aliases": [
+      "Kirby - Nightmare in Dream Land"
+    ],
+    "files": [
+      "Kirby - Nightmare in Dream Land (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Mario & Luigi - Superstar Saga",
+    "system": "gba",
+    "aliases": [
+      "Mario & Luigi - Superstar Saga"
+    ],
+    "files": [
+      "Mario & Luigi - Superstar Saga (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Metroid Fusion",
+    "system": "gba",
+    "aliases": [
+      "Metroid Fusion"
+    ],
+    "files": [
+      "Metroid Fusion (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Sonic Advance 3",
+    "system": "gba",
+    "aliases": [
+      "Sonic Advance 3"
+    ],
+    "files": [
+      "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Street Fighter Alpha 3",
+    "system": "gba",
+    "aliases": [
+      "Street Fighter Alpha 3"
+    ],
+    "files": [
+      "Street Fighter Alpha 3 (Europe).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Street Fighter II Turbo - Revival",
+    "system": "gba",
+    "aliases": [
+      "Super Street Fighter II Turbo - Revival"
+    ],
+    "files": [
+      "Super Street Fighter II Turbo - Revival (USA).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tetris Worlds",
+    "system": "gba",
+    "aliases": [
+      "Tetris Worlds"
+    ],
+    "files": [
+      "Tetris Worlds (U) [!].gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tony Hawk's Pro Skater 2",
+    "system": "gba",
+    "aliases": [
+      "Tony Hawk's Pro Skater 2"
+    ],
+    "files": [
+      "Tony Hawk's Pro Skater 2 (USA, Europe).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tony Hawk's Pro Skater 4",
+    "system": "gba",
+    "aliases": [
+      "Tony Hawk's Pro Skater 4"
+    ],
+    "files": [
+      "Tony Hawk's Pro Skater 4 (USA, Europe).gba"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Donkey Kong 64",
+    "system": "n64",
+    "aliases": [
+      "Donkey Kong 64"
+    ],
+    "files": [
+      "Donkey Kong 64 (U) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Doom 64",
+    "system": "n64",
+    "aliases": [
+      "Doom 64"
+    ],
+    "files": [
+      "Doom 64 (U) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "F-Zero X",
+    "system": "n64",
+    "aliases": [
+      "F-Zero X"
+    ],
+    "files": [
+      "F-Zero X (USA).n64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Legend of Zelda, The - Ocarina of Time",
+    "system": "n64",
+    "aliases": [
+      "Legend of Zelda, The - Ocarina of Time"
+    ],
+    "files": [
+      "Legend of Zelda, The - Ocarina of Time (U) (V1.2) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Mario Kart 64",
+    "system": "n64",
+    "aliases": [
+      "Mario Kart 64"
+    ],
+    "files": [
+      "Mario Kart 64 (E) (V1.1) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Mortal Kombat 4",
+    "system": "n64",
+    "aliases": [
+      "Mortal Kombat 4"
+    ],
+    "files": [
+      "Mortal Kombat 4 (U) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Spider-Man",
+    "system": "n64",
+    "aliases": [
+      "Spider-Man"
+    ],
+    "files": [
+      "Spider-Man (U) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Mario 64",
+    "system": "n64",
+    "aliases": [
+      "Super Mario 64"
+    ],
+    "files": [
+      "Super Mario 64 (USA).n64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Super Smash Bros.",
+    "system": "n64",
+    "aliases": [
+      "Super Smash Bros."
+    ],
+    "files": [
+      "Super Smash Bros. (USA).z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tetris 64",
+    "system": "n64",
+    "aliases": [
+      "Tetris 64"
+    ],
+    "files": [
+      "Tetris 64 (J) [!].n64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tony Hawk's Pro Skater 2",
+    "system": "n64",
+    "aliases": [
+      "Tony Hawk's Pro Skater 2"
+    ],
+    "files": [
+      "Tony Hawk's Pro Skater 2 (U) [!].z64"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Mega Man Xtreme",
+    "system": "gbc",
+    "aliases": [
+      "Mega Man Xtreme"
+    ],
+    "files": [
+      "Mega Man Xtreme (USA, Europe) (GB Compatible).gbc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Pokemon - Yellow Version",
+    "system": "gbc",
+    "aliases": [
+      "Pokemon - Yellow Version"
+    ],
+    "files": [
+      "Pokemon - Yellow Version (UE) [C][!].gbc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Spider-Man",
+    "system": "gbc",
+    "aliases": [
+      "Spider-Man"
+    ],
+    "files": [
+      "Spider-Man (USA, Europe).gbc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Tetris DX",
+    "system": "gbc",
+    "aliases": [
+      "Tetris DX"
+    ],
+    "files": [
+      "Tetris DX (World) (SGB Enhanced) (GB Compatible).gbc"
+    ],
+    "selected": true,
+    "optional": true
+  },
+  {
+    "title": "Wario Land 3",
+    "system": "gbc",
+    "aliases": [
+      "Wario Land 3"
+    ],
+    "files": [
+      "Wario Land 3 (World) (En,Ja).gbc"
+    ],
+    "selected": true,
+    "optional": true
   }
 ]

@@ -3,17 +3,17 @@
     "id": "platformers",
     "station": 1,
     "name": "Plataformas",
-    "game": "Super Mario World",
+    "game": "Super Mario All-Stars + Super Mario World",
     "mode": "stopwatch",
-    "rules": "Yoshi’s Island 1; Mario pequeno, sem itens, sem Yoshi; início ao primeiro movimento após entrada no nível; fim ao tocar na fita da meta. Morte ou abandono = falha."
+    "rules": "Compilação SNES USA Super Mario All-Stars + Super Mario World: selecionar Super Mario World, novo jogo. Yoshi’s Island 1; Mario pequeno, sem itens, sem Yoshi; início ao primeiro movimento após entrada no nível; fim ao tocar na fita da meta. Morte ou abandono = falha."
   },
   {
     "id": "fighting",
     "station": 2,
     "name": "Combate",
-    "game": "Street Fighter II",
+    "game": "Street Fighter II Turbo",
     "mode": "stopwatch",
-    "rules": "SNES Street Fighter II: The World Warrior (USA); Ryu contra CPU Dhalsim; dificuldade 1 estrela; velocidade original; melhor de três rounds. Antes de iniciar, confirmar Dhalsim como primeiro adversário; se for outro, reiniciar e repetir a seleção, sem consumir tentativa oficial. Início em FIGHT do primeiro round; fim no KO do round vencedor. Perder o combate ou abandonar = falha. Mesma ROM e core durante todo o evento."
+    "rules": "SNES Street Fighter II Turbo (Europe, Rev 1); modo NORMAL, Ryu contra CPU Dhalsim; dificuldade 1 estrela; melhor de três rounds, tempo normal. Confirmar Dhalsim antes de iniciar; se for outro, reiniciar a preparação sem consumir tentativa. Início em FIGHT do primeiro round; fim na vitória do round decisivo. Perder ou abandonar = falha. Usar sempre a mesma ROM PAL e core; validar confronto no primeiro arranque."
   },
   {
     "id": "racing",

@@ -16,7 +16,8 @@ ROOT=Path(__file__).resolve().parent.parent
 def diskinfo(identifier):
  return plistlib.loads(subprocess.check_output(['diskutil','info','-plist',identifier]))
 def eligible(info):
- return (info.get('Whole') is True and info.get('Internal') is False
+ # Current macOS uses WholeDisk; accept the older Whole spelling too.
+ return (info.get('WholeDisk',info.get('Whole')) is True and info.get('Whole',True) is not False and info.get('Internal') is False
   and (info.get('RemovableMedia') is True or info.get('Removable') is True)
   and info.get('VirtualOrPhysical','Physical')=='Physical'
   and info.get('DeviceLocation','External')=='External'
@@ -33,6 +34,46 @@ def listing():
 def show_storage(plan):
  print(f"Imagem a gravar: {plan['image_bytes']} bytes ({plan['image_bytes']/1e9:.2f} GB); mínimo do master: {plan['minimum_card_bytes']} bytes.")
  print(f"Userdata total: {plan['userdata_bytes']/1e9:.2f} GB; livre estimado: {plan['estimated_free_bytes']/1e9:.2f} GB; fora das partições: {plan['unused_card_bytes']} bytes.")
+
+def compare_written_streams(source,card,fat_start,fat_end):
+ """Require identical partition table and userdata; report FAT differences."""
+ position=0;fat_changed=False
+ while True:
+  expected=source.read(4194304)
+  if not expected:break
+  actual=card.read(len(expected))
+  if len(actual)!=len(expected):raise ValueError('Leitura incompleta do cartão.')
+  if expected!=actual:
+   left=max(0,min(len(expected),fat_start-position))
+   right=max(0,min(len(expected),fat_end-position))
+   if left>=right or expected[:left]!=actual[:left] or expected[right:]!=actual[right:]:
+    raise ValueError(f'Verificação falhou fora da FAT, bloco em {position}; não utilizar cartão.')
+   fat_changed=True
+  position+=len(expected)
+ return position,fat_changed
+
+def verify_written(image,card):
+ from master import partitions,tool
+ from library import digest
+ first,_=partitions(image)
+ with image.open('rb') as source,card.open('rb') as device:
+  count,changed=compare_written_streams(source,device,first['start'],first['start']+first['size'])
+ if changed:
+  # macOS can create Spotlight/fseventsd files immediately after flashing.
+  # Never ignore FAT changes without checking EVERY original file's contents.
+  print('FAT alterada pelo sistema: a comparar todos os ficheiros originais...',flush=True)
+  files=subprocess.check_output([tool('mdir'),'-b','-/','-a','-i',f'{image}@@{first["start"]}','::/'],text=True).splitlines()
+  with tempfile.TemporaryDirectory(prefix='glua-fat-check-',dir=image.parent) as folder:
+   for name in files:
+    if name.endswith('/'):continue
+    hashes=[]
+    for index,path in enumerate((image,card)):
+     extracted=Path(folder)/str(index)
+     subprocess.run([tool('mcopy'),'-o','-i',f'{path}@@{first["start"]}',name,str(extracted)],check=True,stdout=subprocess.DEVNULL)
+     hashes.append(digest(extracted))
+    if hashes[0]!=hashes[1]:raise ValueError('Ficheiro FAT diferente no cartão: '+name)
+  print('Todos os ficheiros FAT conferem; tabela de partições e userdata idênticos.',flush=True)
+ print('Bytes verificados:',count,flush=True)
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--dry-run',action='store_true');p.add_argument('--disk');p.add_argument('--fill-card',action='store_true',help='Expandir uma cópia temporária offline para a capacidade real do cartão');a=p.parse_args()
@@ -72,6 +113,7 @@ def main():
   if digest(image)!=record['sha256']:sys.exit('Master corrompido; repetir ./prepare.sh.')
   partitions(image)
   print(f"Master: {image.stat().st_size} bytes; {len(record['games'])} jogos. A mesma imagem serve todas as placas e estações.")
+  if 'performance_revision' in record:print(f"Perfil Pi 3 revisão {record['performance_revision']} incluído; sem atualização adicional após gravar.")
   if not record.get('library_complete',record['event_ready']):print('ATENÇÃO: biblioteca incompleta. Consulta build/master-readiness.json antes do evento.')
   identifier=(a.disk or input('Identificador completo do disco (ex.: disk4): ')).removeprefix('/dev/')
   if identifier not in {d['DeviceIdentifier'] for d in rows}:sys.exit('Disco recusado.')
@@ -97,8 +139,8 @@ def main():
    subprocess.run(['sudo','dd','if='+str(write_image),'of=/dev/r'+identifier,'bs=4m'],check=True)
    subprocess.run(['sync'],check=True)
    subprocess.run(['diskutil','unmountDisk','/dev/'+identifier],check=True)
-   code='import sys; a=open(sys.argv[1],"rb"); b=open(sys.argv[2],"rb"); n=0\nwhile True:\n x=a.read(4194304)\n if not x: break\n if x!=b.read(len(x)): sys.exit("Verificação falhou; não utilizar cartão")\n n+=len(x)\nprint("Bytes verificados:",n)'
-   subprocess.run(['sudo',sys.executable,'-c',code,str(write_image),'/dev/r'+identifier],check=True)
+   code='import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from flash import verify_written; verify_written(Path(sys.argv[2]),Path(sys.argv[3]))'
+   subprocess.run(['sudo',sys.executable,'-c',code,str(ROOT/'scripts'),str(write_image),'/dev/r'+identifier],check=True)
    subprocess.run(['diskutil','eject','/dev/'+identifier],check=True)
    print('Cartão verificado e ejetado. Insere em qualquer Pi 3B+ e liga. Sem deployment ou ligação de rede.')
 if __name__=='__main__':

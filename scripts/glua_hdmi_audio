@@ -1,0 +1,30 @@
+#!/bin/sh
+# A bounded boot-time HDMI selector, not a daemon. No fixed sound-card IDs.
+[ "$1" = start ] || exit 0
+export XDG_RUNTIME_DIR=/var/run
+export LC_ALL=C
+mkdir -p /userdata/system/logs
+exec > /userdata/system/logs/glua-hdmi-audio.log 2>&1
+date
+aplay -l
+for attempt in $(seq 1 15); do
+    sink=$(timeout 3 batocera-audio list | awk -F '\t' 'tolower($0) ~ /hdmi/ {print $1; exit}')
+    if [ -n "$sink" ]; then
+        if timeout 3 batocera-audio set "$sink"; then
+            timeout 3 batocera-audio setSystemVolume unmute
+            timeout 3 batocera-audio setSystemVolume 75
+            for input in $(timeout 3 pactl list short sink-inputs | awk '{print $1}'); do
+                timeout 3 pactl move-sink-input "$input" "$sink"
+            done
+            printf 'HDMI_SELECTED=%s\n' "$sink"
+            timeout 3 pactl list short sinks
+            exit 0
+        fi
+    fi
+    # Some devices expose no sink until an available HDMI profile is enabled.
+    profile=$(timeout 3 batocera-audio list-profiles | awk -F '\t' 'tolower($0) ~ /hdmi/ && tolower($1) ~ /stereo/ && $1 !~ /^off@/ {print $1; exit}')
+    [ -z "$profile" ] || timeout 3 batocera-audio set-profile "$profile"
+    sleep 2
+done
+printf 'HDMI_NOT_FOUND: check cable/TV audio capabilities and the ALSA devices above.\n'
+timeout 3 pactl list short sinks

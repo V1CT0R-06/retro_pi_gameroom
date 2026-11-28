@@ -1,6 +1,6 @@
 # Preparação offline — verificação técnica
 
-Todos os equipamentos são Raspberry Pi 3 Model B+. A imagem oficial fixada continua a ser **Batocera 43.1 bcm2837, 2026-05-30**, com MD5 oficial `ff8a07428cab78579d54057e01214f17`. [Downloads oficiais](https://batocera.org/download_table) e [checksum oficial](https://mirrors.o2switch.fr/batocera/bcm2837/stable/last/batocera-bcm2837-43.1-20260530.img.gz.md5). A cache é verificada antes de preparar; alterações futuras de versão exigem nova inspeção, não uma atualização automática silenciosa.
+A imagem é compatível com Raspberry Pi 3 Model B e 3 Model B+. A imagem oficial fixada continua a ser **Batocera 43.1 bcm2837, 2026-05-30**, com MD5 oficial `ff8a07428cab78579d54057e01214f17`. [Downloads oficiais](https://batocera.org/download_table) e [checksum oficial](https://mirrors.o2switch.fr/batocera/bcm2837/stable/last/batocera-bcm2837-43.1-20260530.img.gz.md5). A cache é verificada antes de preparar; alterações futuras de versão exigem nova inspeção, não uma atualização automática silenciosa.
 
 ## Formato e primeiro arranque confirmados na imagem real
 
@@ -28,7 +28,7 @@ Fica menos de 1 MiB fora da imagem expandida; o espaço livre real é inferior a
 
 ## Biblioteca, emuladores e comandos
 
-Foi inspecionado `es_systems.cfg` dentro do sistema real e confirmadas as bibliotecas `.so` em `boot/rufomaculata`: `fceumm`, `snes9x`, `genesisplusgx`, `gambatte`, `fbneo` e `pcsx_rearmed`. Os seis sistemas usam esses mesmos cores em todos os cartões. O tema Carbon também existe no sistema. A biblioteca comum mantém o catálogo anterior e candidatos multiplayer. Cada entrada de `config/games.json` tem `selected`; só as três provas começam selecionadas. `config/library.json` desativa `include_unlisted` por defeito. O inventário separa ficheiros encontrados, seleção, jogos incluídos, selecionados em falta e bloqueios; versões ambíguas exigem uma escolha em `files`. Não há inclusão implícita de todos os ficheiros. Arcades não validados são reportados e ficam fora do menu até identificar o romset compatível; [guia oficial de arcade](https://wiki.batocera.org/arcade).
+Foi inspecionado `es_systems.cfg` dentro do sistema real e confirmadas as bibliotecas `.so` em `boot/rufomaculata`: `fceumm`, `snes9x`, `genesisplusgx`, `gambatte`, `fbneo` e `pcsx_rearmed`. Esses sistemas usam os mesmos cores em todos os cartões; os sistemas adicionais são descritos no fim deste documento. O tema Carbon também existe no sistema. A biblioteca comum mantém o catálogo anterior e candidatos multiplayer. Cada entrada de `config/games.json` tem `selected`; só as três provas começam selecionadas. `config/library.json` desativa `include_unlisted` por defeito. O inventário separa ficheiros encontrados, seleção, jogos incluídos, selecionados em falta e bloqueios; versões ambíguas exigem uma escolha em `files`. Não há inclusão implícita de todos os ficheiros. Arcades não validados são reportados e ficam fora do menu até identificar o romset compatível; [guia oficial de arcade](https://wiki.batocera.org/arcade).
 
 [PCSX ReARMed](https://docs.libretro.com/library/pcsx_rearmed/) e [PS1 no Batocera](https://wiki.batocera.org/systems:psx): resolução nativa e melhorias pesadas desativadas. Os hashes BIOS do scanner são os publicados pela Libretro. A existência do core não prova desempenho perfeito de todos os títulos num Pi 3B+; alimentação, aquecimento e discos fornecidos ainda precisam de ensaio físico.
 
@@ -48,3 +48,33 @@ A verificação inclui `e2fsck -fn`, extração via debugfs de **cada ficheiro d
 Os testes incluem um ciclo FAT32 + ext4 real em ficheiros temporários no Mac, com ROM/BIOS artificiais claramente identificadas, teste de corrupção e verificações repetidas da mesma imagem. Nunca se usam essas fixtures no master de produção. A gravação física só ocorre depois de escolha explícita de um disco externo/removível, verificação de identidade/capacidade e confirmação textual; compara todos os bytes antes de ejetar. Os modos dry-run não escrevem em dispositivos.
 
 **Ainda não verificado fisicamente:** gravação de cartão, arranque num Pi 3B+, comandos reais, modos multiplayer de cada edição, áudio/vídeo, desempenho e temperatura. O processo offline de construção está implementado e testado em ficheiros; o primeiro arranque real continua a exigir a checklist do README. Não foram fornecidas ROMs ou BIOS, pelo que a imagem atual não tem jogos. A aplicação, as três regras oficiais, o tema escuro, a administração e a base do torneio foram preservados.
+
+## Sistemas adicionais GBA e Nintendo 64
+
+O registo `es_systems.cfg` da imagem 43.1 confirma GBA com mGBA e N64 com Mupen64Plus standalone/Glide64mk2. Foi inspecionado diretamente o master em ficheiro: mGBA está em `boot/rufomaculata`, e o executável/lib/plugin Glide64mk2 do Mupen64Plus estão em `boot/batocera`. O builder passou a verificar esses componentes; nenhum binário é instalado ou descarregado nos Pis.
+
+GBA aceita `.gba`, ZIP e 7z; `gba_bios.bin` é opcional no [mGBA](https://docs.libretro.com/library/mgba/) e o seu hash é validado quando fornecido. N64 usa ROMs descomprimidas `.z64`/`.n64`/`.v64`, conforme a [compatibilidade dos emuladores](https://wiki.batocera.org/systems:n64). O perfil conservador escolhe 640×480, 4:3, sem texturas HD, MSAA ou frameskip. Os nomes das opções foram confirmados no [gerador Mupen da versão 43.1](https://github.com/batocera-linux/batocera.linux/blob/batocera-43.1/package/batocera/core/batocera-configgen/configgen/configgen/generators/mupen/mupenConfig.py). Mapeamentos são os do Batocera para RetroPad; não existem testes físicos de comandos, de GBA, de N64 ou do desempenho multiplayer. Ambos os sistemas continuam sujeitos à seleção explícita e não acrescentam provas oficiais.
+
+## Pi 3B e hotspot — 2026-11-13
+
+A [página oficial de downloads](https://batocera.org/download) disponibiliza a imagem bcm2837 tanto para Pi 3B como 3B+. A imagem inspecionada contém ambos os DTB e firmware `brcmfmac43430-sdio.raspberrypi,3-model-b.*`; o builder verifica agora também o DTB do 3B. O [Pi 3B só tem Wi-Fi de 2,4 GHz](https://www.raspberrypi.com/documentation/computers/getting-started.html). A [Apple recomenda Maximizar compatibilidade](https://support.apple.com/en-us/119837) para dispositivos incompatíveis com o hotspot normal.
+
+Foi inspecionado `etc/init.d/S08connman` dentro do SquashFS real 43.1: lê `/userdata/system/batocera.conf`, usa `wifi.enabled`, `wifi.ssid`, `wifi.key` e `wifi.country` e cria serviço ConnMan com `Autoconnect=true`. O fallback para `batocera-boot.conf` só existe se não houver configuração no userdata; por isso copiar as credenciais apenas para a FAT não atualiza os cartões já preparados. As credenciais ficam num ficheiro local ignorado e só entram na configuração gerada, sem PINs nem palavras-passe nos relatórios.
+
+Foram gravados e verificados quatro cartões antes desta alteração, ainda sem Wi-Fi pré-configurado. A presença do firmware e a geração de configuração são verificações de software; associação real, alcance, DHCP e capacidade do hotspot para vários clientes continuam dependentes de ensaio físico.
+
+## Capas preparadas no Mac
+
+O scraper descarrega apenas PNG públicos de [Libretro thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails); não descarrega jogos ou BIOS nem exige conta. Índices e capas ficam em cache, com correspondência de título por sistema, aliases explícitos e preferência por versões comerciais/da região indicada. São respeitadas referências simbólicas do repositório, apenas para caminhos do índice conhecido. A preparação da imagem não faz pedidos de scraping: copia a cache validada por hash e acrescenta `image`/`thumbnail` aos gamelists. A imagem e o pacote de capas são verificados localmente; o aspeto no ecrã e a ligação real ao hotspot ainda precisam de teste no Pi.
+
+## Perfil Pi 3: desempenho, vídeo, controlos e áudio
+
+Foi inspecionado o sistema real 43.1: `snes9x_next_libretro.so` existe e identifica-se como **Snes9x 2010**; `es_systems.cfg` permite esse core. O perfil troca a seleção SNES anterior para este core, preservando as ROMs. [Documentação Snes9x 2010](https://docs.libretro.com/library/snes9x_2010/).
+
+O `libretroConfig.py` real suporta `showFPS`, `video_threaded`, `integerscale`, `smooth`, `audio_latency` e opções `retroarch.*`. O `mupenConfig.py` 43.1 define `show_fps=4` (só velocidade) quando `showFPS` está ativo; os overrides `mupen64plus.*` só são lidos no ramo contrário. Por isso o perfil N64 usa `showFPS=0` com override nativo `Video-Glide64mk2.show_fps=7`. Não se aplica um contador de RetroArch a um emulador standalone.
+
+Foi confirmado que `emulationstation-standalone` lê `es.resolution` de `batocera-boot.conf`. `max-1920x1080` apenas reduz resoluções maiores e não aumenta uma resolução baixa; por isso usa-se a resolução explícita `1920x1080`, sem alterar EDID ou firmware. Os jogos mantêm o limite de saída mais leve. [Vídeo no Batocera](https://wiki.batocera.org/display_issues).
+
+O `batocera-audio` real usa PipeWire/Pulse, aceita dispositivos e perfis enumerados, e no bcm2837 a opção `auto` não escolhe explicitamente HDMI. O serviço limitado usa os próprios comandos oficiais para selecionar uma saída HDMI disponível e retirar mute, sem inventar nomes ALSA/Pulse. `S99userservices` exige nomes só com letras/números/underscore e lista `system.services` separada por espaços; o updater preserva os serviços existentes e acrescenta `glua_hdmi_audio` uma só vez.
+
+As configurações e o updater são testados por software; melhoria real de FPS, som na TV, modo HDMI selecionado e controladores ainda não foram medidos fisicamente. O updater não cria imagens/backup nem altera ROMs/saves. Os logs pontuais disponíveis no cartão são lidos para detetar sinais de undervoltage/throttling sem os confundir com medições do Mac.

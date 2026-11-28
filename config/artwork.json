@@ -1,0 +1,23 @@
+{
+  "aliases": {
+    "psx/Gran Turismo 1": [
+      "Gran Turismo"
+    ],
+    "psx/FIA World Rally Championship": [
+      "WRC - FIA World Rally Championship Arcade"
+    ],
+    "gbc/Pokemon - Yellow Version": [
+      "Pokemon - Yellow Version - Special Pikachu Edition"
+    ],
+    "psx/F1 World Grand Prix 2000": [
+      "F1 World Grand Prix"
+    ],
+    "psx/FIFA 2004": [
+      "FIFA Soccer 2004",
+      "FIFA Football 2004"
+    ]
+  },
+  "source_systems": {
+    "gbc/Pokemon - Yellow Version": "gb"
+  }
+}

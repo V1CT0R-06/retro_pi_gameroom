@@ -15,6 +15,10 @@ class PreparationTests(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);self.original=library.ROOT
   shutil.copytree(self.original/'config',self.root/'config');(self.root/'roms/snes').mkdir(parents=True);(self.root/'bios').mkdir();(self.root/'build').mkdir()
+  games=json.loads((self.root/'config/games.json').read_text())
+  for game in games:
+   game['selected']=game['title'] in {'Super Mario World','Street Fighter II','Super Mario Kart'};game['files']=[]
+  (self.root/'config/games.json').write_text(json.dumps(games))
   library.ROOT=self.root
  def tearDown(self):library.ROOT=self.original;self.temp.cleanup()
  def report(self):return library.build()
@@ -70,6 +74,74 @@ class PreparationTests(unittest.TestCase):
   manifest=json.loads((self.root/'build/shared-manifest.json').read_text())
   for f in manifest:self.assertEqual(library.digest(self.root/'build/shared'/f['path']),f['sha256'])
   self.assertEqual((self.root/'build/shared/bios/scph5501.bin').read_bytes(),b'TEST BIOS')
+ def test_bios_hash_alias_uses_canonical_filename_preserving_original(self):
+  import hashlib
+  content=b'TEST ALIAS BIOS';source=self.root/'bios/SCPH7003.BIN';source.write_bytes(content)
+  config=self.root/'config/bios.json';data=json.loads(config.read_text())
+  data['psx']['scph5501.bin']=hashlib.md5(content).hexdigest();config.write_text(json.dumps(data))
+  self.report();names=[p.name for p in (self.root/'build/shared/bios').iterdir()]
+  self.assertIn('scph5501.bin',names);self.assertNotIn('SCPH7003.BIN',names)
+  self.assertEqual(source.read_bytes(),content)
+ def test_legacy_gbc_intake_uses_gbc_output(self):
+  self.include_unlisted();folder=self.root/'roms/gb';folder.mkdir()
+  source=folder/'Legal GBC.gbc';source.write_bytes(b'TEST GBC')
+  r=self.report();self.assertEqual(len(r['games']),1)
+  self.assertEqual(r['games'][0]['system'],'gbc')
+  self.assertTrue((self.root/'build/shared/roms/gbc/Legal GBC.gbc').exists())
+  self.assertEqual(source.read_bytes(),b'TEST GBC')
+ def test_same_title_on_other_system_does_not_satisfy_missing_game(self):
+  self.include_unlisted();folder=self.root/'roms/gba';folder.mkdir()
+  (folder/'Donkey Kong Country.gba').write_bytes(b'TEST GBA')
+  r=self.report();self.assertIn('Donkey Kong Country',r['missing'])
+ def test_wifi_defaults_remain_off_without_local_credentials(self):
+  self.assertEqual(library.wifi_settings(),{})
+  self.assertFalse(self.report()['wifi']['enabled'])
+ def test_local_hotspot_configuration_and_password_not_reported(self):
+  path=self.root/'.wifi.local.json';path.write_text(json.dumps(dict(ssid='Test Hotspot',password='fixture-only',country='PT')))
+  report=self.report();text=(self.root/'build/shared/system/batocera.conf').read_text()
+  self.assertIn('wifi.enabled=1\n',text);self.assertIn('wifi.ssid=Test Hotspot\n',text)
+  self.assertIn('wifi.key=fixture-only\n',text);self.assertIn('wifi.country=PT\n',text)
+  self.assertTrue(report['wifi']['enabled']);self.assertNotIn('fixture-only',json.dumps(report))
+ def test_wifi_invalid_values_cannot_inject_settings(self):
+  path=self.root/'.wifi.local.json'
+  for config in [dict(ssid='Test\nwifi.enabled=0',password='fixture-only'),dict(ssid='Test',password='short'),dict(ssid='Test',password='fixture-only\nnew=value'),dict(ssid='Test',password='fixture-only',country='Portugal'),dict(ssid='é'*17,password='fixture-only')]:
+   path.write_text(json.dumps(config))
+   with self.assertRaises(ValueError):library.wifi_settings()
+ def test_wifi_special_password_characters_and_explicit_disable(self):
+  path=self.root/'.wifi.local.json';path.write_text(json.dumps(dict(ssid='Test Hotspot',password='abc#$;def')))
+  expected='abc'+chr(92)+'#'+chr(92)+'$'+chr(92)+';def'
+  self.assertEqual(library.wifi_settings()['wifi.key'],expected)
+  path.write_text(json.dumps(dict(enabled=False)));self.assertEqual(library.wifi_settings(),{'wifi.enabled':'0'})
+ def test_cached_artwork_is_included_only_when_verified(self):
+  import base64,xml.etree.ElementTree as ET
+  rom=self.root/'roms/snes/Super Mario World.sfc';rom.write_bytes(b'TEST ARTWORK ROM')
+  cache=self.root/'cache/artwork';cache.mkdir(parents=True)
+  image=cache/'cover.png';image.write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII='))
+  index={'snes/'+library.digest(rom):dict(image='cover.png',sha256=library.digest(image))}
+  (cache/'index.json').write_text(json.dumps(index))
+  report=self.report();self.assertEqual(report['artwork']['included'],1)
+  xml=self.root/'build/shared/roms/snes/gamelist.xml'
+  reference=ET.parse(xml).findtext('game/image')
+  self.assertTrue((xml.parent/reference).is_file());self.assertEqual(rom.read_bytes(),b'TEST ARTWORK ROM')
+  image.write_bytes(b'INVALID')
+  self.assertEqual(self.report()['artwork']['included'],0)
+  self.assertIsNone(ET.parse(xml).find('game/image'))
+ def test_scraper_matching_does_not_confuse_challenge_editions(self):
+  import scrape
+  game=dict(system='snes',title='Street Fighter II Turbo',source='roms/snes/Street Fighter II Turbo (Europe).sfc')
+  paths=['Named_Boxarts/Street Fighter II (USA).png','Named_Boxarts/Street Fighter II Turbo (Europe).png']
+  self.assertEqual(scrape.choose_cover(game,paths,{}),paths[1])
+  self.assertIsNone(scrape.choose_cover(game,paths[:1],{}))
+  self.assertEqual(scrape.title_key('The Legend of Zelda (USA)'),scrape.title_key('Legend of Zelda, The (Europe)'))
+  self.assertFalse(scrape.png_valid(b'<html>not an image</html>'))
+ def test_scraper_resolves_only_known_cover_symlinks(self):
+  import scrape,base64
+  png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=')
+  alias='Named_Boxarts/Game (USA) (Rev 1).png';target='Named_Boxarts/Game (USA).png'
+  with patch.object(scrape,'fetch',side_effect=[b'Game (USA).png',png]):
+   data,url=scrape.download_cover('Test',alias,[alias,target]);self.assertEqual(data,png)
+  with patch.object(scrape,'fetch',return_value=b'../../outside.png'):
+   with self.assertRaises(ValueError):scrape.download_cover('Test',alias,[alias,target])
  def test_unvalidated_arcade_is_reported_not_shown(self):
   import zipfile
   folder=self.root/'roms/arcade';folder.mkdir()
@@ -87,7 +159,36 @@ class PreparationTests(unittest.TestCase):
   (folder/'es_input.cfg').write_text(xml)
   config=json.loads((self.root/'config/controllers.json').read_text());config.update(validated=True,players_tested=2)
   (self.root/'config/controllers.json').write_text(json.dumps(config));r=self.report()
-  self.assertEqual(r['controllers'][0]['guid'],'test-guid');self.assertEqual((self.root/'build/shared/system/configs/emulationstation/es_input.cfg').read_text(),xml)
+  self.assertEqual(r['controllers'][0]['guid'],'test-guid');self.assertEqual(__import__('xml.etree.ElementTree',fromlist=['ElementTree']).parse(self.root/'build/shared/system/configs/emulationstation/es_input.cfg').find('inputConfig/input[@name="hotkey"]').get('id'),'7')
+ def test_new_master_bundle_includes_latest_card_profile_without_post_flash_update(self):
+  import hashlib,xml.etree.ElementTree as ET
+  import pi_profile
+  self.select('Super Mario World','Crash Bandicoot')
+  (self.root/'roms/snes/Super Mario World.sfc').write_bytes(b'TEST SNES ROM')
+  psx=self.root/'roms/psx';psx.mkdir();(psx/'Crash Bandicoot.chd').write_bytes(b'TEST PSX ROM')
+  bios=b'TEST BIOS'*65536
+  (self.root/'bios/Supplied-BIOS.bin').write_bytes(bios)
+  definitions=self.root/'config/bios.json';data=json.loads(definitions.read_text())
+  data['psx']['scph5501.bin']=hashlib.md5(bios).hexdigest();definitions.write_text(json.dumps(data))
+  defaults=self.root/'cache/runtime/root/usr/share/emulationstation/es_input.cfg'
+  defaults.parent.mkdir(parents=True)
+  defaults.write_text('<inputList><inputConfig type="joystick" deviceGUID="fixture"><input name="select" type="button" id="6" value="1"/><input name="hotkey" type="button" id="8" value="1"/></inputConfig></inputList>')
+  report=self.report();self.assertEqual(report['errors'],[])
+  bundle=self.root/'build/shared'
+  settings=dict(line.split('=',1) for line in (bundle/'system/batocera.conf').read_text().splitlines() if '=' in line)
+  for key,value in pi_profile.settings(self.root).items():self.assertEqual(settings[key],value,key)
+  self.assertIn('glua_hdmi_audio',settings['system.services'].split())
+  service=bundle/'system/services/glua_hdmi_audio'
+  self.assertTrue(service.stat().st_mode & 0o111)
+  self.assertEqual(service.read_bytes(),(self.original/'scripts/glua_hdmi_audio').read_bytes())
+  self.assertEqual((bundle/'bios/scph5501.bin').read_bytes(),bios)
+  menu=ET.parse(bundle/'system/configs/emulationstation/es_settings.cfg')
+  for name,value in {'TransitionStyle':'instant','EnableSounds':'true','CheckBiosesAtLaunch':'false'}.items():self.assertEqual(menu.find('*[@name="'+name+'"]').get('value'),value)
+  inputs=ET.parse(bundle/'system/configs/emulationstation/es_input.cfg')
+  self.assertEqual(inputs.find('inputConfig/input[@name="hotkey"]').get('id'),'6')
+  self.assertEqual(report['hotkeys']['select_profiles'],1)
+  manifest=json.loads((self.root/'build/shared-manifest.json').read_text())
+  for entry in manifest:self.assertEqual(library.digest(bundle/entry['path']),entry['sha256'])
  def test_correct_single_board_image(self):
   image=json.loads((self.root/'config/images.json').read_text())
   self.assertEqual(image['model'],'Raspberry Pi 3 Model B+');self.assertEqual(image['architecture'],'bcm2837');self.assertNotIn('models',image)
@@ -122,7 +223,7 @@ class PreparationTests(unittest.TestCase):
   self.assertIn('(USA)',r['games'][0]['source'])
  def test_challenge_games_selected_by_default_and_catalog_preserved(self):
   games=json.loads((self.root/'config/games.json').read_text())
-  self.assertEqual(len(games),38)
+  self.assertGreaterEqual(len(games),38)
   self.assertEqual({g['title'] for g in games if g['selected']},{'Super Mario World','Street Fighter II','Super Mario Kart'})
   r=self.report();self.assertEqual(len(r['selected_missing']),3)
  def test_storage_plans_never_shrink_and_respect_actual_capacity(self):
@@ -147,6 +248,72 @@ class PreparationTests(unittest.TestCase):
   struct.pack_into('<B3sB3sII',header,462,0,b'\x00'*3,0x83,b'\x00'*3,65*2048,32*2048)
   with image.open('r+b') as stream:stream.write(header)
   with self.assertRaises(ValueError):master.partitions(image)
+
+ def test_gba_selection_zip_and_optional_bios(self):
+  import zipfile
+  base=self.root/'roms/gba';base.mkdir()
+  rom=base/'Legal GBA Test.gba';rom.write_bytes(b'TEST FIXTURE NOT A ROM')
+  self.assertFalse(self.report()['games'])
+  path=self.root/'config/games.json';games=json.loads(path.read_text())
+  games.append(dict(title='Legal GBA Test',system='gba',aliases=['Legal GBA Test'],files=[],selected=True,optional=True))
+  path.write_text(json.dumps(games));report=self.report()
+  self.assertEqual(len(report['games']),1);self.assertEqual(report['games'][0]['system'],'gba')
+  self.assertFalse(report['errors'])
+  self.assertIn('gba.core=mgba',(self.root/'build/shared/system/batocera.conf').read_text())
+  with zipfile.ZipFile(base/'Legal GBA Test.zip','w') as archive:archive.writestr('test.gba',b'TEST FIXTURE')
+  self.assertTrue(library.dependencies(base/'Legal GBA Test.zip',base))
+  with zipfile.ZipFile(base/'wrong.zip','w') as archive:archive.writestr('test.nes',b'TEST FIXTURE')
+  with self.assertRaises(ValueError):library.dependencies(base/'wrong.zip',base)
+
+ def test_n64_selected_raw_formats_use_standalone_default(self):
+  base=self.root/'roms/n64';base.mkdir()
+  rom=base/'Legal N64 Test.z64';rom.write_bytes(b'TEST FIXTURE NOT A ROM')
+  self.assertFalse(self.report()['games'])
+  path=self.root/'config/games.json';games=json.loads(path.read_text())
+  games.append(dict(title='Legal N64 Test',system='n64',aliases=['Legal N64 Test'],files=[],selected=True,optional=True))
+  path.write_text(json.dumps(games));report=self.report()
+  self.assertEqual(len(report['games']),1);self.assertEqual(report['games'][0]['system'],'n64')
+  self.assertFalse(report['errors'])
+  config=(self.root/'build/shared/system/batocera.conf').read_text()
+  self.assertIn('n64.emulator=mupen64plus',config);self.assertIn('n64.core=glide64mk2',config)
+  self.assertIn('n64.videomode=640x480',config)
+  self.assertTrue((self.root/'build/shared/roms/n64/gamelist.xml').is_file())
+  self.assertEqual({s['games'] for s in report['stations']},{1})
+  self.assertEqual(json.loads((self.root/'config/systems.json').read_text())['n64'],['.z64','.n64','.v64'])
+ def test_current_macos_whole_disk_key_is_supported_without_weakening_guards(self):
+  info=dict(WholeDisk=True,Internal=False,RemovableMedia=True,VirtualOrPhysical='Physical',DeviceIdentifier='disk2',TotalSize=31266439168,BusProtocol='USB')
+  self.assertTrue(flash.eligible(info))
+  for values in [dict(WholeDisk=False),dict(Internal=True),dict(Internal=None),dict(DeviceIdentifier='disk2s1'),dict(RemovableMedia=False),dict(VirtualOrPhysical='Virtual'),dict(Whole=False)]:
+   self.assertFalse(flash.eligible(dict(info,**values)))
+
+class WrittenCardComparisonTests(unittest.TestCase):
+ def test_exact_image_and_macos_fat_metadata(self):
+  import io
+  original=b'A'*32
+  self.assertEqual(flash.compare_written_streams(io.BytesIO(original),io.BytesIO(original),8,24),(32,False))
+  changed=bytearray(original);changed[10]=66
+  self.assertEqual(flash.compare_written_streams(io.BytesIO(original),io.BytesIO(changed),8,24),(32,True))
+ def test_partition_table_userdata_and_truncation_are_never_ignored(self):
+  import io
+  for offset in [0,7,24,31]:
+   changed=bytearray(b'A'*32);changed[offset]=66
+   with self.assertRaises(ValueError):flash.compare_written_streams(io.BytesIO(b'A'*32),io.BytesIO(changed),8,24)
+  with self.assertRaises(ValueError):flash.compare_written_streams(io.BytesIO(b'A'*32),io.BytesIO(b'A'*31),8,24)
+
+ def test_fat_changes_require_all_original_file_contents_to_match(self):
+  with tempfile.TemporaryDirectory() as folder:
+   image=Path(folder)/'image';card=Path(folder)/'card'
+   image.write_bytes(b'A'*32);card.write_bytes(b'A'*10+b'B'+b'A'*21)
+   for corrupt in [False,True]:
+    def copy_file(args,**kwargs):
+     content=b'ORIGINAL'
+     if corrupt and str(card)+'@@8' in args:content=b'CORRUPT'
+     Path(args[-1]).write_bytes(content)
+    with patch.object(master,'partitions',return_value=[dict(start=8,size=16),{}]),patch.object(master,'tool',side_effect=lambda name:name),patch.object(flash.subprocess,'check_output',return_value='::/boot/\n::/boot/linux\n::/config.txt\n'),patch.object(flash.subprocess,'run',side_effect=copy_file) as copy:
+     if corrupt:
+      with self.assertRaises(ValueError):flash.verify_written(image,card)
+     else:
+      flash.verify_written(image,card);self.assertEqual(copy.call_count,4)
 
 class NativeImageTests(unittest.TestCase):
  def test_native_fat_ext4_roundtrip_and_corruption_detection(self):

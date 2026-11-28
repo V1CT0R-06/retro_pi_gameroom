@@ -16,7 +16,7 @@ Depois de perder ligação, espera e verifica o histórico. Uma tentativa parada
 
 ## Condições comuns
 
-Usar a mesma ROM USA/NTSC, mesmo core, comando e configurações durante a prova inteira. Não misturar PAL e NTSC. Antes de abrir inscrições, copiar os SHA-256 de `build/readiness.json` para a ficha abaixo e confirmar os jogos no hardware. Se mudar ROM/core ou regras após a abertura, não misturar resultados: suspender a prova e resolver com a organização.
+Usar a ROM fixada para cada prova (plataformas e corridas USA/NTSC; combate Europe/PAL), mesmo core, comando e configurações durante a prova inteira. Não misturar PAL e NTSC. Antes de abrir inscrições, copiar os SHA-256 de `build/readiness.json` para a ficha abaixo e confirmar os jogos no hardware. Se mudar ROM/core ou regras após a abertura, não misturar resultados: suspender a prova e resolver com a organização.
 
 Sem cheats, rewind, turbo, fast-forward, pausa durante a tentativa ou save states. As configurações desativam rewind/autosave; os voluntários devem vigiar os restantes atalhos. As ROMs podem ser usadas em jogo livre fora das tentativas; repor o estado de partida antes da prova seguinte. Usa o menu RetroArch **Restart/Reset** ou sai e relança; não uses sequências de teclas automatizadas.
 
@@ -24,11 +24,11 @@ Save states ficam **desativados para o torneio**: não há ROM/core/hardware dis
 
 ## 1 · Super Mario World — Yoshi’s Island 1
 
-SNES USA, novo jogo, ficheiro limpo sem progresso; Mario pequeno, sem Yoshi, sem item de reserva. Selecionar Yoshi’s Island 1. O voluntário deixa o nível pronto, sem movimento. **Iniciar** quando autoriza o primeiro movimento do jogador; **Parar** ao primeiro contacto com a fita da meta. Não esperar pela contagem de pontos. Completar normalmente, sem glitches/saídas alternativas. Morrer ou abandonar = falha; refazer novo jogo antes de outra tentativa. Três tentativas.
+Na compilação **Super Mario All-Stars + Super Mario World (USA)**, selecionar **Super Mario World**. Novo jogo, ficheiro limpo sem progresso; Mario pequeno, sem Yoshi, sem item de reserva. Selecionar Yoshi’s Island 1. O voluntário deixa o nível pronto, sem movimento. **Iniciar** quando autoriza o primeiro movimento do jogador; **Parar** ao primeiro contacto com a fita da meta. Não esperar pela contagem de pontos. Completar normalmente, sem glitches/saídas alternativas. Morrer ou abandonar = falha; refazer novo jogo antes de outra tentativa. Três tentativas.
 
-## 2 · Street Fighter II — derrotar a CPU
+## 2 · Street Fighter II Turbo — derrotar a CPU
 
-Edição **SNES Street Fighter II: The World Warrior (USA)**, não Turbo nem Super. Personagem **Ryu**, adversário **Dhalsim CPU**, dificuldade **1 estrela**, velocidade **original** (esta edição não tem seletor Turbo), tempo do jogo normal, combate melhor de três rounds (primeiro a ganhar dois).
+Edição **SNES Street Fighter II Turbo (Europe, Rev 1)**, modo **NORMAL**. Personagem **Ryu**, adversário **Dhalsim CPU**, dificuldade **1 estrela**, velocidade normal, sem modo Turbo, tempo do jogo normal, combate melhor de três rounds (primeiro a ganhar dois).
 
 Reiniciar o jogo, fixar opções e selecionar Ryu. **Confirmar que o primeiro adversário é Dhalsim**. Se aparecer outro, reiniciar e repetir a preparação antes de criar a tentativa oficial; a ordem da CPU não é assumida como determinística. Nunca contar esse trabalho de preparação como tentativa do participante. Não usar um segundo jogador humano como CPU. Se não for possível reproduzir este confronto na ROM disponível, a prova fica pendente até validação presencial; não improvisar adversários diferentes.
 

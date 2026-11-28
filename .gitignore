@@ -25,5 +25,14 @@ controllers/*
 *.sqlite
 *.db
 *.img
-*.img.gz
+*.img.*
 *.iso
+
+# Local Wi-Fi credentials (never commit)
+.wifi.local.json
+
+# Additional local disk and database artifacts
+*.dmg
+*.qcow2
+*.sqlite-*
+*.db-*

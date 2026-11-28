@@ -15,6 +15,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import library
+import pi_profile
 from library import digest
 ROOT=Path(__file__).resolve().parent.parent
 MIB=1024*1024
@@ -83,7 +84,7 @@ def runtime(base):
   destination=cache/local_name
   # mcopy overwrites only this generated regular file; never mounts any disk.
   run([tool('mcopy'),'-o','-i',f'{base}@@{first["start"]}','::/'+fat_name,destination],stdout=subprocess.DEVNULL)
- files=['etc/init.d/S02resize','etc/init.d/S12populateshare','usr/share/emulationstation/es_systems.cfg','usr/share/batocera/datainit/system/batocera.conf','usr/share/batocera/batocera.version','usr/share/emulationstation/es_input.cfg']
+ files=['etc/init.d/S02resize','etc/init.d/S12populateshare','usr/share/emulationstation/es_systems.cfg','usr/share/batocera/datainit/system/batocera.conf','usr/share/batocera/batocera.version','usr/share/emulationstation/es_input.cfg','etc/init.d/S08connman']
  run([tool('7z'),'x','-y','-o'+str(cache/'root'),cache/'batocera.squashfs',*files],stdout=subprocess.DEVNULL)
  root=cache/'root'
  resize=(root/files[0]).read_text();populate=(root/files[1]).read_text()
@@ -93,12 +94,21 @@ def runtime(base):
  if '[ ! -e "${OUT}/${FILE}" ]' not in populate or 'system/batocera.conf' not in populate:
   raise ValueError('Não foi possível confirmar preservação das configurações no primeiro arranque.')
  listing=subprocess.check_output([tool('7z'),'l','-ba',cache/'rufomaculata.squashfs'],text=True)
- cores=['fceumm','snes9x','genesisplusgx','gambatte','fbneo','pcsx_rearmed']
+ cores=['fceumm','snes9x','snes9x_next','genesisplusgx','gambatte','mgba','fbneo','pcsx_rearmed']
  for core in cores:
   if f'usr/lib/libretro/{core}_libretro.so' not in listing:raise ValueError(f'Core ausente na imagem: {core}')
+ system_listing=subprocess.check_output([tool('7z'),'l','-ba',cache/'batocera.squashfs'],text=True)
+ wifi_firmware=['lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.bin','lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.clm_blob','lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,3-model-b.txt']
+ for filename in wifi_firmware:
+  if filename not in system_listing:raise ValueError('Firmware Wi-Fi Pi 3B ausente na imagem: '+filename)
+ network=(root/'etc/init.d/S08connman').read_text()
+ if 'Autoconnect=true' not in network or 'wifi${X}.ssid' not in network:raise ValueError('Rever o mecanismo Wi-Fi desta versão antes de preparar credenciais.')
+ n64_files=['usr/bin/mupen64plus','usr/lib/libmupen64plus.so.2.0.0','usr/lib/mupen64plus/mupen64plus-video-glide64mk2.so','usr/lib/mupen64plus/mupen64plus-input-sdl.so','usr/lib/mupen64plus/mupen64plus-audio-sdl.so','usr/lib/mupen64plus/mupen64plus-rsp-hle.so']
+ for filename in n64_files:
+  if filename not in system_listing:raise ValueError('Componente N64 ausente na imagem: '+filename)
  boot_files={}
  with tempfile.TemporaryDirectory(prefix='glua-boot-',dir=cache) as temporary:
-  for name in ['bootcode.bin','start.elf','fixup.dat','bcm2710-rpi-3-b-plus.dtb','config.txt','cmdline.txt','boot/linux','boot/initrd.lz4','boot/batocera.board']:
+  for name in ['bootcode.bin','start.elf','fixup.dat','bcm2710-rpi-3-b-plus.dtb','bcm2710-rpi-3-b.dtb','config.txt','cmdline.txt','boot/linux','boot/initrd.lz4','boot/batocera.board']:
    target=Path(temporary)/'asset'
    run([tool('mcopy'),'-o','-i',f'{base}@@{first["start"]}','::/'+name,target],stdout=subprocess.DEVNULL)
    if not target.stat().st_size:raise ValueError('Ficheiro de arranque vazio: '+name)
@@ -106,7 +116,7 @@ def runtime(base):
  boot_files['boot/batocera']=digest(cache/'batocera.squashfs')
  boot_files['boot/rufomaculata']=digest(cache/'rufomaculata.squashfs')
  profiles=ET.parse(root/'usr/share/emulationstation/es_input.cfg').findall('inputConfig[@type="joystick"]')
- return dict(boot_files=boot_files,default_controller_profiles=len(profiles),version=(root/'usr/share/batocera/batocera.version').read_text().strip(),boot_scripts={f:digest(root/f) for f in files[:2]},cores=cores)
+ return dict(pi3b_wifi_firmware=wifi_firmware,wifi_startup_sha256=digest(root/'etc/init.d/S08connman'),n64_components=n64_files,boot_files=boot_files,default_controller_profiles=len(profiles),version=(root/'usr/share/batocera/batocera.version').read_text().strip(),boot_scripts={f:digest(root/f) for f in files[:2]},cores=cores)
 
 def userdata_size(manifest,config):
  if config.get('autoresize') is not False:raise ValueError('A imagem offline exige autoresize=false para preservar dados.')
@@ -217,6 +227,7 @@ def write_readiness(record):
  (ROOT/'build/master-readiness.json').write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n')
  with (ROOT/'build/READINESS.txt').open('a') as f:
   f.write(f'\nMaster: {record["image"]}\nTamanho / capacidade mínima exata: {record["image_size"]} bytes ({record["image_size"]/1e9:.2f} GB)\nUserdata (partição): {record["userdata_bytes"]/MIB:.0f} MiB; ext4: {record["filesystem_bytes"]/MIB:.0f} MiB; livre: {record["free_userdata_bytes"]/MIB:.0f} MiB\nAutoexpansão desativada; espaço além da imagem permanece não utilizado.\nSHA-256: {record["sha256"]}\n')
+  f.write(f'Perfil Pi 3 incluído: revisão {record.get("performance_revision", "desconhecida")}; FPS, HDMI, SELECT e correções PS1. Não requer update-card.sh após gravar.\n')
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--verify-only',action='store_true');parser.add_argument('--dry-run',action='store_true');args=parser.parse_args()
@@ -253,7 +264,9 @@ def main():
   with temporary.open('r+b') as f:
    f.seek(446+16*second['index']+12);f.write(struct.pack('<I',size//512))
    f.seek(446+16*second['index']+5);f.write(b'\xfe\xff\xff')
-  bootconf=folder/'batocera-boot.conf';bootconf.write_text(disable_resize(fat_read(base,first['start'],'batocera-boot.conf')))
+  generated=dict(line.split('=',1) for line in (ROOT/'build/shared/system/batocera.conf').read_text().splitlines() if '=' in line and not line.startswith('#'))
+  early={key:generated[key] for key in ['es.resolution','wifi.enabled','wifi.ssid','wifi.key','wifi.country'] if key in generated}
+  bootconf=folder/'batocera-boot.conf';bootconf.write_text(pi_profile.patch_config(disable_resize(fat_read(base,first['start'],'batocera-boot.conf')),early));bootconf.chmod(0o600)
   run([tool('mcopy'),'-o','-i',f'{temporary}@@{first["start"]}',bootconf,'::/batocera-boot.conf'])
   with filesystem.open('wb') as f:f.truncate(size)
   with (folder/'build.log').open('w') as log:
@@ -261,8 +274,9 @@ def main():
    run([tool('mke2fs'),'-t','ext4','-F','-b','4096','-L','SHARE','-M','/userdata','-o','linux','-m','0','-O','^orphan_file,^metadata_csum_seed','-E','lazy_itable_init=0,lazy_journal_init=0,root_owner=0:0','-d',ROOT/'build/shared',filesystem],stdout=log,stderr=log)
    copy_range(filesystem,temporary,0,size,second['start'])
    result=verify_image(temporary,manifest,log,evidence['boot_files'])
-  record=dict(manifest_sha256=digest(ROOT/'build/shared-manifest.json'),fingerprint=fingerprint,sha256=digest(temporary),image=str(image.relative_to(ROOT)),image_size=temporary.stat().st_size,minimum_card_bytes=temporary.stat().st_size,userdata_bytes=size,autoresize=False,ready_to_flash=True,event_ready=False,library_complete=bool(report['games']) and not report['selected_missing'],hardware_tested=False,selected=report['selected'],selected_missing=report['selected_missing'],games=report['games'],missing=report['missing'],missing_optional=report['missing_optional'],controllers=report['controllers'],runtime_evidence=evidence,**result)
-  temporary.replace(image);filesystem.unlink()
+  record=dict(wifi=report['wifi'],manifest_sha256=digest(ROOT/'build/shared-manifest.json'),fingerprint=fingerprint,sha256=digest(temporary),image=str(image.relative_to(ROOT)),image_size=temporary.stat().st_size,minimum_card_bytes=temporary.stat().st_size,userdata_bytes=size,autoresize=False,ready_to_flash=True,event_ready=False,library_complete=bool(report['games']) and not report['selected_missing'],hardware_tested=False,selected=report['selected'],selected_missing=report['selected_missing'],games=report['games'],missing=report['missing'],missing_optional=report['missing_optional'],controllers=report['controllers'],runtime_evidence=evidence,**result)
+  record.update(performance_revision=library.load('performance.json')['revision'],hotkeys=report.get('hotkeys'))
+  temporary.chmod(0o600);temporary.replace(image);filesystem.unlink()
   metadata.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n')
   write_readiness(record)
   print(f'Master verificado: {image}\nCapacidade mínima: {record["minimum_card_bytes"]} bytes; jogos: {len(report["games"])}')
